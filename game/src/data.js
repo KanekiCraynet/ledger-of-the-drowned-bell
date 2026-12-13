@@ -14,7 +14,11 @@ export const CARDS = {
   brass:      { name: 'Brass Harpoon', cost: 1, type: 'attack',  rarity: 'common', icon: 'harpoon',
                 text: 'Deal 10 damage.', dmg: 10 },
   hooks:      { name: 'Twin Hooks',    cost: 1, type: 'attack',  rarity: 'common', icon: 'hooks',
-                text: 'Deal 4 damage twice.', dmg: 3, hits: 2 },
+                text: 'Deal 4 damage twice.', dmg: 4, hits: 2 },
+  undertow:   { name: 'Undertow',      cost: 1, type: 'attack',  rarity: 'common', icon: 'cut',
+                text: 'Deal 5 damage. If the target is Vulnerable, draw 2.', dmg: 5, drawIfVuln: 2 },
+  reefwall:   { name: 'Reef Wall',     cost: 1, type: 'block',   rarity: 'common', icon: 'reef',
+                text: 'Gain 5 Block for each enemy.', blockPerEnemy: 5 },
   ballast:    { name: 'Ballast Shift', cost: 1, type: 'block',   rarity: 'common', icon: 'ballast',
                 text: 'Gain 6 Block and 3 Breath.', block: 6, breath: 3 },
   shelter:    { name: 'Reef Shelter',  cost: 1, type: 'block',   rarity: 'common', icon: 'reef',
@@ -36,6 +40,8 @@ export const CARDS = {
                 text: 'Gain 7 Block. ALL enemies Weak 1.', block: 7, weakAll: 1 },
   rigging:    { name: 'Rigging Surge', cost: 1, type: 'utility', rarity: 'uncommon', icon: 'rigging',
                 text: 'Gain 2 Strength this combat.', strength: 2 },
+  secondwind: { name: 'Second Wind',   cost: 1, type: 'utility', rarity: 'uncommon', icon: 'breath', exhaust: true,
+                text: 'Heal 9 HP. Gain 4 Breath. Exhaust.', heal: 9, breath: 4 },
 
   toll:       { name: 'EXHALE: Bell Toll', cost: 2, type: 'attack', rarity: 'rare', icon: 'bell', exhale: 4,
                 text: 'Deal 24 damage to ALL. Permanently lose 4 Max Breath.', dmgAll: 24 },
@@ -45,6 +51,8 @@ export const CARDS = {
                 text: 'Deal 13 damage. Gain Block equal to damage dealt.', dmg: 13, blockFromDmg: true },
   airlock:    { name: 'Airlock Prayer', cost: 1, type: 'utility', rarity: 'rare', icon: 'airlock', exhaust: true,
                 text: 'Refill Breath to full. Exhaust.', refillBreath: true },
+  choir:      { name: 'EXHALE: Choir of Bells', cost: 2, type: 'attack', rarity: 'rare', icon: 'bell', exhale: 3,
+                text: 'Deal 9 damage to ALL twice. Permanently lose 3 Max Breath.', dmgAll: 9, hitsAll: 2 },
 };
 
 export const REWARD_POOL = Object.keys(CARDS).filter(id => CARDS[id].rarity !== 'starter');
@@ -62,6 +70,10 @@ export const ENEMIES = {
             moves: [ { kind: 'drain', breath: 6, label: 'Crush Lungs' },
                      { kind: 'attack', dmg: 7, label: 'Cold Grasp' },
                      { kind: 'attack', dmg: 10, label: 'Implode' } ] },
+  leech:  { name: 'Ledger Leech', hp: [28, 34], kind: 'eel',
+            moves: [ { kind: 'drain', breath: 5, label: 'Sip the Ledger' },
+                     { kind: 'attack', dmg: 9, label: 'Ink Bite' },
+                     { kind: 'attack', dmg: 4, hits: 2, label: 'Double Entry' } ] },
   hulk:   { name: 'Barnacle Hulk', hp: [44, 52], kind: 'hulk',
             moves: [ { kind: 'defend', block: 10, label: 'Shell Up' },
                      { kind: 'attack', dmg: 11, label: 'Slam' },

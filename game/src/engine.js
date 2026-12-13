@@ -67,9 +67,9 @@ export function reachable(run) {
   return run.at.next.map(i => run.tiers[run.at.tier + 1][i]);
 }
 
-function spawnEnemy(run, id, tier) {
+export function spawnEnemy(run, id, tier) {
   const d = ENEMIES[id];
-  const hp = Math.round(d.hp[0] + run.rng() * (d.hp[1] - d.hp[0]) + tier);
+  const hp = Math.round(d.hp[0] + run.rng() * (d.hp[1] - d.hp[0]) + tier * 5);
   return { id, name: d.name, kind: d.kind, hp, maxHp: hp, block: 0, str: 0,
            vuln: 0, weak: 0, moveIdx: Math.floor(run.rng() * d.moves.length),
            intent: null, flash: 0, lunge: 0, dead: false };
@@ -87,8 +87,8 @@ export function startCombat(run, node) {
   if (node.type === 'boss') ids = ['keeper'];
   else if (node.type === 'elite') ids = ['crab'];
   else if (t === 0) ids = [pick(run, ['angler', 'eel'])];
-  else if (t < 3) ids = shuffle(run, ['angler', 'eel', 'wraith']).slice(0, 2);
-  else ids = shuffle(run, ['eel', 'wraith', 'hulk', 'angler']).slice(0, run.rng() < 0.25 ? 3 : 2);
+  else if (t < 3) ids = shuffle(run, ['angler', 'eel', 'wraith', 'leech']).slice(0, 2);
+  else ids = shuffle(run, ['eel', 'wraith', 'hulk', 'angler', 'leech']).slice(0, run.rng() < 0.25 ? 3 : 2);
   const c = run.combat = {
     node, enemies: ids.map(id => spawnEnemy(run, id, t)),
     draw: shuffle(run, [...run.deck]), hand: [], discard: [], exhaust: [],
@@ -181,13 +181,21 @@ export function playCard(run, card, target = null) {
     fx(run, 'player', `MAX BREATH −${d.exhale}`, '#ff7a5c', true);
     c.shake = 9;
   }
-  if (d.dmgAll) c.enemies.filter(e => !e.dead).forEach(e => hurtEnemy(run, e, n.dmgAll));
+  if (d.dmgAll) for (let i = 0; i < (d.hitsAll || 1); i++)
+    c.enemies.filter(e => !e.dead).forEach(e => hurtEnemy(run, e, n.dmgAll));
   if (d.dmg) {
+    const wasVuln = target.vuln > 0;
     let dealt = 0;
     for (let i = 0; i < (d.hits || 1); i++) dealt += hurtEnemy(run, target, n.dmg);
     if (d.blockFromDmg) c.block += dealt;
     if (d.vuln) target.vuln += d.vuln;
+    if (d.drawIfVuln && wasVuln) drawCards(run, d.drawIfVuln);
   }
+  if (d.blockPerEnemy) {
+    const gained = d.blockPerEnemy * c.enemies.filter(e => !e.dead).length;
+    c.block += gained; fx(run, 'player', `+${gained} Block`, '#9fd8ff');
+  }
+  if (d.heal) { run.hp = Math.min(run.maxHp, run.hp + d.heal); fx(run, 'player', `+${d.heal} HP`, '#7fe7d2'); }
   if (d.block) { c.block += n.block; fx(run, 'player', `+${n.block} Block`, '#9fd8ff'); }
   if (d.breath) { run.breath = Math.min(run.maxBreath, run.breath + n.breath); fx(run, 'player', `+${n.breath} Breath`, '#7fe7d2'); }
   if (d.refillBreath) { run.breath = run.maxBreath; fx(run, 'player', 'BREATH FULL', '#7fe7d2', true); }

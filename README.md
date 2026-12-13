@@ -25,14 +25,15 @@ node serve.ts
 
 - Click a card to play it (attack cards then ask for a target); keys `1`–`9` select
 - `Enter` ends the turn (breath −2), `Esc` cancels targeting, `M` mutes, `R` new run
-- Enemies show their intent above their heads; plan Block and Breath around it
+- Enemies show their intent above their heads, with a total incoming-damage
+  readout; plan Block and Breath around it
 - After each fight, draft 1 of 3 cards; elites drop relics; rest stops heal,
   refill air, or hone a card (+3)
 
 ## How it works
 
-- `game/src/data.js` — 20 cards (attack / block / utility, incl. two EXHALE
-  rares), 6 enemies with intent cycles, 6 relics
+- `game/src/data.js` — 24 cards (attack / block / utility, incl. three EXHALE
+  rares and combo cards), 7 enemies with intent cycles, 6 relics
 - `game/src/engine.js` — seeded run state: branching descent map, combat with
   energy / draw / discard / exhaust, Block, Vulnerable, Weak, Strength,
   breath pressure, rewards, shop, rest

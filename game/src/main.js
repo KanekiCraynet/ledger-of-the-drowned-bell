@@ -1,7 +1,7 @@
 // Boot, input, sound and screenshot staging for Ledger of the Drowned Bell.
 
 import { newRun, enterNode, playCard, endTurn, restChoice, gainRelic, mkCard,
-         needsTarget, playable, banner } from './engine.js';
+         needsTarget, playable, banner, spawnEnemy } from './engine.js';
 import { RELICS } from './data.js';
 import { render, W, H } from './render.js';
 
@@ -147,7 +147,20 @@ function stage(shot) {
     gainRelic(run, 'lantern');
     return;
   }
-  // combat-family shots: descend to the elite crab with a developed deck
+  if (shot === 'reward') {
+    // elite cleared: draft 1 of 3 (incl. an EXHALE rare) + relic drop
+    run.deck.push(mkCard('brass'), mkCard('pressure'), mkCard('silt'));
+    run.hp = 47; run.breath = 21; run.gold = 148; run.kills = 7;
+    run.at = run.tiers[4][0];
+    path.forEach((i, t) => { if (t < 4) run.tiers[t][i].done = true; });
+    run.tiers[4][0].done = true;
+    gainRelic(run, 'lantern');
+    run.reward = { choices: [mkCard('choir'), mkCard('undertow'), mkCard('secondwind')],
+                   gold: 46, relic: 'lantern' };
+    run.screen = 'reward';
+    return;
+  }
+  // combat-family shots: descend with a developed deck
   run.deck.push(mkCard('brass'), mkCard('pressure'), mkCard('silt'), mkCard('toll'), mkCard('winch'));
   run.hp = 58; run.gold = 112; run.kills = 6;
   gainRelic(run, 'lantern');
@@ -155,8 +168,18 @@ function stage(shot) {
   path.forEach((i, t) => { if (t < 4) run.tiers[t][i].done = true; });
   enterNode(run, elite);
   const c = run.combat;
-  c.enemies[0].hp = 61; c.enemies[0].vuln = 2;
-  c.hand = [mkCard('toll'), mkCard('pressure'), mkCard('plate'), mkCard('deepbreath'), mkCard('brass')];
+  if (shot === 'combat') {
+    // cover: two enemies, attack + breath-drain intents, card selected to target
+    const crab = spawnEnemy(run, 'crab', 4), leech = spawnEnemy(run, 'leech', 4);
+    crab.hp = 48; crab.maxHp = 70; crab.vuln = 2; crab.intent = { kind: 'attack', dmg: 6, hits: 2, label: 'Twin Peal' };
+    leech.hp = 26; leech.maxHp = 34; leech.intent = { kind: 'drain', breath: 5, label: 'Sip the Ledger' };
+    c.enemies = [crab, leech];
+    c.block = 9; c.turn = 3;
+    c.hand = [mkCard('undertow'), mkCard('toll'), mkCard('reefwall'), mkCard('deepbreath'), mkCard('brass')];
+  } else {
+    c.enemies[0].hp = 61; c.enemies[0].vuln = 2;
+    c.hand = [mkCard('toll'), mkCard('pressure'), mkCard('plate'), mkCard('deepbreath'), mkCard('brass')];
+  }
   c.energy = 3; run.breath = 24;
   if (shot === 'exhale') {
     playCard(run, c.hand[0]);           // actually exhale: banner + max breath drop

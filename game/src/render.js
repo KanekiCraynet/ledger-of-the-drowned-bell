@@ -328,6 +328,19 @@ function combatScreen(g, run, t, mouse) {
   drawDiver(g, 205, 322, 92, t);
   text(g, 'THE DIVER', 205, 478, 16, PARCH, 'center', 700, 'Verdana, sans-serif');
   if (c.strength) text(g, `Strength +${c.strength}`, 205, 502, 15.5, '#ffd166', 'center', 700, 'Verdana, sans-serif');
+  // planning readout: total incoming attack damage vs current Block
+  const incoming = c.enemies.filter(e => !e.dead && e.intent?.kind === 'attack')
+    .reduce((s, e) => s + Math.floor((e.intent.dmg + e.str) * (e.weak > 0 ? 0.75 : 1)) * (e.intent.hits || 1), 0);
+  const drain = c.enemies.filter(e => !e.dead && e.intent?.kind === 'drain')
+    .reduce((s, e) => s + e.intent.breath, 0);
+  const chip = `Incoming ⚔ ${incoming}${drain ? ` · ◍ −${drain} Breath` : ''} · Block ${c.block}`;
+  g.font = '700 16px Verdana, sans-serif';
+  const chipW = g.measureText(chip).width + 32;
+  g.fillStyle = incoming > c.block ? 'rgba(64,16,10,0.9)' : 'rgba(6,42,44,0.9)';
+  rr(g, 24, 100, chipW, 32, 16); g.fill();
+  g.strokeStyle = incoming > c.block ? CORAL : TEAL; g.lineWidth = 2;
+  rr(g, 24, 100, chipW, 32, 16); g.stroke();
+  text(g, chip, 24 + chipW / 2, 121, 16, '#ffe9d9', 'center', 700, 'Verdana, sans-serif');
 
   const alive = c.enemies;
   const slotW = Math.min(300, 760 / alive.length);
@@ -436,8 +449,10 @@ function mapScreen(g, run, t) {
     g.strokeStyle = isAt ? '#ffe9b0' : st.color; g.lineWidth = isAt ? 4.5 : 3;
     g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
     drawIcon(g, st.icon, x, y, r * 0.55, n.done && !isAt ? '#5a6b73' : st.color);
-    if (isOpen || n.type === 'boss')
-      text(g, `${st.label} · ${n.depth}m`, x, y + r + 13, 15, isOpen ? TEAL : CORAL, 'center', 700, 'Verdana, sans-serif');
+    text(g, isOpen || n.type === 'boss' ? `${st.label} · ${n.depth}m` : st.label,
+         x, y + r + 13, isOpen || n.type === 'boss' ? 15 : 12.5,
+         isOpen ? TEAL : n.type === 'boss' ? CORAL : 'rgba(207,230,239,0.75)',
+         'center', 700, 'Verdana, sans-serif');
     if (isOpen) run.ui.push({ x: x - r - 8, y: y - r - 8, w: (r + 8) * 2, h: (r + 8) * 2, action: 'node', node: n });
   }
   if (run.at) drawDiver(g, pos(run.at).x - 76, pos(run.at).y - 6, 30, t);
